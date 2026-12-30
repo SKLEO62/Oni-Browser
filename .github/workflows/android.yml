@@ -135,7 +135,7 @@ jobs:
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         run: gradle --no-daemon assembleRelease
       - name: Publish release
-        if: github.event_name == 'workflow_dispatch' && inputs.release
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v3.8.0-alpha
