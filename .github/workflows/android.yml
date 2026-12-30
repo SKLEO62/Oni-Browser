@@ -125,14 +125,25 @@ jobs:
           bash tools/run_ai_core_tests.sh
       - name: Apply Kotlin source compatibility patches
         run: python3 .github/scripts/patch_kotlin_compile.py
-      - name: Apply ONI visual redesign
-        run: python3 .github/redesign/apply.py
+      - name: Apply ONI reference redesign
+        run: |
+          python3 - <<'PY'
+          import base64, gzip
+          from pathlib import Path
+          encoded = Path(".github/redesign/apply_reference_design.py.gz.b64").read_bytes()
+          Path(".github/redesign/apply_reference_design.py").write_bytes(gzip.decompress(base64.b64decode(encoded)))
+          PY
+          python3 .github/redesign/apply_reference_design.py
+      - name: Validate final patched source
+        run: |
+          python3 tools/validate_release.py
+          bash tools/run_ai_core_tests.sh
       - name: Build debug APK
         run: gradle --no-daemon assembleDebug
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:
-          name: ONI-Browser-3.9.0-alpha-debug
+          name: ONI-Browser-3.10.0-alpha-debug
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
       - name: Build release APK
@@ -142,7 +153,7 @@ jobs:
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v3.9.0-alpha
-          name: ONI Browser 3.9.0 Alpha
+          tag_name: v3.10.0-alpha
+          name: ONI Browser 3.10.0 Alpha
           generate_release_notes: true
           files: app/build/outputs/apk/release/*.apk
