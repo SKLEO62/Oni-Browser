@@ -12,6 +12,7 @@ on:
       - '*.properties'
       - 'settings.gradle.kts'
       - '.github/workflows/**'
+      - '.github/ci-retry.txt'
   pull_request:
     branches: [main]
     paths:
@@ -22,6 +23,7 @@ on:
       - '*.gradle.kts'
       - '*.properties'
       - 'settings.gradle.kts'
+      - '.github/ci-retry.txt'
   workflow_dispatch:
     inputs:
       release:
