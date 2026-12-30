@@ -1,1 +1,1 @@
-Retry Android build after updating Gradle to 9.6.0.
+Retry #2: run with AGP 9.6.0, Kotlin 2.5.0 built-in, Gradle 9.9.3 and Android API 37.2.
