@@ -130,7 +130,8 @@ jobs:
           python3 - <<'PY'
           import base64, gzip
           from pathlib import Path
-          encoded = Path(".github/redesign/apply_reference_design.py.gz.b64").read_bytes()
+          parts = [Path(f".github/redesign/patch-reference-{i}.txt").read_text().strip() for i in range(4)]
+          encoded = "".join(parts)
           Path(".github/redesign/apply_reference_design.py").write_bytes(gzip.decompress(base64.b64decode(encoded)))
           PY
           python3 .github/redesign/apply_reference_design.py
