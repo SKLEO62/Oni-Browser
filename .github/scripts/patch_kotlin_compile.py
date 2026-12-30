@@ -51,8 +51,8 @@ if old in source:
 
 build_file = Path("app/build.gradle.kts")
 build_source = build_file.read_text(encoding="utf-8")
-release_old = '        release {\\n            isMinifyEnabled = false'
-release_new = '        release {\\n            signingConfig = signingConfigs.getByName("debug")\\n            isMinifyEnabled = false'
+release_old = '        release {' + chr(10) + '            isMinifyEnabled = false'
+release_new = '        release {' + chr(10) + '            signingConfig = signingConfigs.getByName("debug")' + chr(10) + '            isMinifyEnabled = false'
 if release_old in build_source:
     build_source = build_source.replace(release_old, release_new, 1)
 build_file.write_text(build_source, encoding="utf-8")
