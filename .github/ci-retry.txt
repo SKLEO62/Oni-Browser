@@ -1,1 +1,1 @@
-Retry #3: apply parsed Android built-in Kotlin opt-out properties before external Kotlin 2.5.0.
+Retry #4: run static validation on pristine source, then apply Kotlin compiler fixes before Gradle build.
