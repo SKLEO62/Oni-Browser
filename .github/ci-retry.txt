@@ -1,1 +1,1 @@
-Retry #2: run with AGP 9.6.0, Kotlin 2.5.0 built-in, Gradle 9.9.3 and Android API 37.2.
+Retry #3: apply parsed Android built-in Kotlin opt-out properties before external Kotlin 2.5.0.
