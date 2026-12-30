@@ -3,8 +3,24 @@ name: ONI Browser Android CI
 on:
   push:
     branches: [main]
+    paths:
+      - '*.zip'
+      - '**/*.zip'
+      - 'app/**'
+      - 'gradle/**'
+      - '*.gradle.kts'
+      - '*.properties'
+      - 'settings.gradle.kts'
   pull_request:
     branches: [main]
+    paths:
+      - '*.zip'
+      - '**/*.zip'
+      - 'app/**'
+      - 'gradle/**'
+      - '*.gradle.kts'
+      - '*.properties'
+      - 'settings.gradle.kts'
   workflow_dispatch:
     inputs:
       release:
@@ -31,8 +47,29 @@ jobs:
         uses: android-actions/setup-android@v3
         with:
           packages: platform-tools
-      - name: Verify project source
-        run: test -f settings.gradle.kts && test -f app/build.gradle.kts
+      - name: Prepare project source
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ ! -f settings.gradle.kts || ! -f app/build.gradle.kts ]]; then
+            archive="$(find . -maxdepth 2 -type f -name '*.zip' -not -path './.git/*' | sort | head -n 1)"
+            if [[ -z "${archive}" ]]; then
+              echo "::error::Android project files are missing. Upload the ONI Browser source ZIP to the repository root."
+              exit 1
+            fi
+            mkdir -p .oni-source-unpack
+            unzip -q "${archive}" -d .oni-source-unpack
+            settings_file="$(find .oni-source-unpack -type f -name settings.gradle.kts | head -n 1)"
+            if [[ -z "${settings_file}" ]]; then
+              echo "::error::The uploaded ZIP does not contain settings.gradle.kts."
+              exit 1
+            fi
+            project_dir="$(dirname "${settings_file}")"
+            cp -a "${project_dir}/." .
+            rm -rf .oni-source-unpack
+          fi
+          test -f settings.gradle.kts
+          test -f app/build.gradle.kts
       - name: Install Android SDK Platform 36
         run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
       - name: Set up Gradle
