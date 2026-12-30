@@ -21,7 +21,7 @@ replacements = [
     ("val cleaned = articleText.trim()", "val cleaned = articleText.orEmpty().trim()"),
     ('val sourceLanguage = metadata.language.trim().ifBlank { "" }', "val sourceLanguage = metadata?.language?.trim().orEmpty()"),
     ("confirmAndTranslate(tab, sourceLanguage, targetLanguage, bytes)", "confirmAndTranslate(tab, sourceLanguage, targetLanguage, bytes ?: -1L)"),
-    ('        targetSdk = 36\\n', '        targetSdk = 36\\n        ndk { abiFilters.add("arm64-v8a") }\\n'),
+    ('        targetSdk = 36', '        targetSdk = 36' + chr(10) + '        ndk { abiFilters.add("arm64-v8a") }'),
 ]
 
 for old, new in replacements:
