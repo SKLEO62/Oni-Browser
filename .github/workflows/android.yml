@@ -105,8 +105,8 @@ jobs:
           props_text = props.read_text()
           for setting in ("android.builtInKotlin=false", "android.newDsl=false"):
               if setting not in props_text:
-                  props_text += "\\n" + setting
-          props.write_text(props_text + "\\n")
+                  props_text += "\n" + setting
+          props.write_text(props_text + "\n")
           PY
           echo "AGP: $(grep -o 'version "[0-9.]*"' build.gradle.kts | head -n1)"
           grep -n 'compileSdk' app/build.gradle.kts
