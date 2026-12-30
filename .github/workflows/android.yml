@@ -77,16 +77,36 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          sed -i 's/version "9.4.0"/version "9.6.0"/' build.gradle.kts
           python3 - <<'PY'
           from pathlib import Path
-          p = Path("app/build.gradle.kts")
-          s = p.read_text()
+          root = Path("build.gradle.kts")
+          root_text = root.read_text()
+          if 'id("org.jetbrains.kotlin.android")' not in root_text:
+              root_text = root_text.replace(
+                  'id("com.android.application") version "9.4.0" apply false',
+                  'id("com.android.application") version "9.4.0" apply false\n    id("org.jetbrains.kotlin.android") version "2.5.0" apply false'
+              )
+          root.write_text(root_text)
+          app = Path("app/build.gradle.kts")
+          app_text = app.read_text()
+          if 'id("org.jetbrains.kotlin.android")' not in app_text:
+              app_text = app_text.replace(
+                  '    id("com.android.application")',
+                  '    id("com.android.application")\n    id("org.jetbrains.kotlin.android")'
+              )
           old = "    compileSdk = 36"
           new = "    compileSdk { version = release(37) { minorApiLevel = 2 } }"
-          if old not in s:
-              raise SystemExit("Expected compileSdk = 36 was not found")
-          p.write_text(s.replace(old, new, 1))
+          if old in app_text:
+              app_text = app_text.replace(old, new, 1)
+          elif new not in app_text:
+              raise SystemExit("Expected compileSdk setting was not found")
+          app.write_text(app_text)
+          props = Path("gradle.properties")
+          props_text = props.read_text()
+          for setting in ("android.builtInKotlin=false", "android.newDsl=false"):
+              if setting not in props_text:
+                  props_text += "\\n" + setting
+          props.write_text(props_text + "\\n")
           PY
           echo "AGP: $(grep -o 'version "[0-9.]*"' build.gradle.kts | head -n1)"
           grep -n 'compileSdk' app/build.gradle.kts
@@ -95,7 +115,7 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '9.9.3'
+          gradle-version: '9.8.1'
       - name: Validate source
         run: |
           python3 tools/validate_release.py
