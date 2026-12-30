@@ -1,1 +1,1 @@
-Retry #4: run static validation on pristine source, then apply Kotlin compiler fixes before Gradle build.
+Final run: publish the successfully built Android Release APK to GitHub Releases on main.
