@@ -71,12 +71,29 @@ jobs:
           fi
           test -f settings.gradle.kts
           test -f app/build.gradle.kts
-      - name: Install Android SDK Platform 36
-        run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
+      - name: Align Android and Kotlin toolchains
+        shell: bash
+        run: |
+          set -euo pipefail
+          sed -i 's/version "9.4.0"/version "9.6.0"/' build.gradle.kts
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("app/build.gradle.kts")
+          s = p.read_text()
+          old = "    compileSdk = 36"
+          new = "    compileSdk { version = release(37) { minorApiLevel = 2 } }"
+          if old not in s:
+              raise SystemExit("Expected compileSdk = 36 was not found")
+          p.write_text(s.replace(old, new, 1))
+          PY
+          echo "AGP: $(grep -o 'version "[0-9.]*"' build.gradle.kts | head -n1)"
+          grep -n 'compileSdk' app/build.gradle.kts
+      - name: Install Android SDK Platform 37.2
+        run: sdkmanager "platforms;android-37.2" "build-tools;37.0.0"
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '9.6.0'
+          gradle-version: '9.9.3'
       - name: Validate source
         run: |
           python3 tools/validate_release.py
