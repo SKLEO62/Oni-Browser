@@ -7,7 +7,7 @@ source = path.read_text(encoding="utf-8")
 
 replacements = [
     ("singleLine = true", "setSingleLine(true)"),
-    ("background = surface\\n", "setBackgroundColor(surface)\\n"),
+    ("background = surface" + chr(10), "setBackgroundColor(surface)" + chr(10)),
     ("textIsSelectable = true", "setTextIsSelectable(true)"),
     ('${error.localizedMessage ?: "неизвестная ошибка"}', '${error?.localizedMessage ?: "неизвестная ошибка"}'),
     ('${error.localizedMessage ?: "ошибка"}', '${error?.localizedMessage ?: "ошибка"}'),
@@ -19,7 +19,7 @@ replacements = [
     ("if (extensions.isEmpty())", "if (extensions.isNullOrEmpty())"),
     ("extensions.forEach { extension ->", "extensions.orEmpty().forEach { extension ->"),
     ("val cleaned = articleText.trim()", "val cleaned = articleText.orEmpty().trim()"),
-    ("val sourceLanguage = metadata.language.trim().ifBlank { "" }", "val sourceLanguage = metadata?.language?.trim().orEmpty()"),
+    ('val sourceLanguage = metadata.language.trim().ifBlank { "" }', "val sourceLanguage = metadata?.language?.trim().orEmpty()"),
     ("confirmAndTranslate(tab, sourceLanguage, targetLanguage, bytes)", "confirmAndTranslate(tab, sourceLanguage, targetLanguage, bytes ?: -1L)"),
 ]
 
